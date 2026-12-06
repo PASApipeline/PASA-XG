@@ -1,7 +1,8 @@
 # PASA-XG image: minimap2, samtools, pytransdecoder and PASA-XG on top of the LRAA image.
-# LRAA_IMAGE must be an LRAA build that includes --pasa_mode and --preassembled_input
-# (branch pasa_mode_v2 until it is released).
-ARG LRAA_IMAGE=us-central1-docker.pkg.dev/methods-dev-lab/lraa/lraa:latest
+# LRAA_IMAGE: a released LRAA image, v0.51.1 or later (--pasa_mode and --preassembled_input).
+# Pinned for reproducible builds; bump it with each LRAA release (lraa:latest is the current
+# release, see the LRAA README).
+ARG LRAA_IMAGE=us-central1-docker.pkg.dev/methods-dev-lab/lraa/lraa:0.51.1
 FROM ${LRAA_IMAGE}
 
 ARG MAMBA_VERSION=1.5.8
