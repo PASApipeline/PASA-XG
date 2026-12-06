@@ -68,9 +68,17 @@ def _assemble(tx_rows, gene_of, gene_attrs, tx_attrs, label) -> AnnotationSet:
             rows["exon"] = list(rows["cds"])  # CDS-only models: exons = CDS
         gid = gene_of.get(tid, tid)
         offset = 0
-        if rows["phase"]:  # phase of the first CDS row in transcription order
-            first = (min if strand == "+" else max)(rows["phase"], key=lambda sp: sp[0])
-            offset = rows["phase"][first]
+        if rows["phase"]:
+            # cds_offset is the phase of the first CDS base in transcription order. Take it from
+            # the first CDS row that has a phase; if earlier rows have none ('.'), back out the
+            # offset from the bases before that row (phase_k = (offset - done_k) mod 3).
+            order = sorted(set(rows["cds"]), reverse=(strand == "-"))
+            done = 0
+            for span in order:
+                if span in rows["phase"]:
+                    offset = (rows["phase"][span] + done) % 3
+                    break
+                done += span[1] - span[0] + 1
         t = Transcript(tid, gid, contig, strand, _merge_adjacent(rows["exon"]),
                        _merge_adjacent(rows["cds"]), tx_attrs.get(tid, {}), cds_offset=offset)
         g = genes.get(gid)

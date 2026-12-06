@@ -169,3 +169,28 @@ def test_load_lraa_without_quantification(tmp_path):
                    'c\tx\texon\t100\t200\t.\t+\t.\tgene_id "g"; transcript_id "t";\n')
     iso = load_lraa(str(gtf), None)["t"]
     assert iso.tss and not iso.polya and iso.tpm == 0.0 and iso.tx.num_exons == 2
+
+
+def _phase_gff3(path, strand, cds_phases, exon_phase="."):
+    """Three-exon coding model; CDS rows carry the given phases ('.' = missing)."""
+    rows = [("gene", 1, 100, ".", "ID=g"), ("mRNA", 1, 100, ".", "ID=m;Parent=g")]
+    spans = [(1, 20), (41, 60), (81, 100)]
+    order = spans if strand == "+" else spans[::-1]
+    for (a, b), ph in zip(order, cds_phases):
+        rows += [("exon", a, b, exon_phase, "Parent=m"), ("CDS", a, b, ph, "Parent=m")]
+    path.write_text("".join(f"c\tt\t{t}\t{a}\t{b}\t.\t{strand}\t{p}\t{at}\n" for t, a, b, p, at in rows))
+    return path
+
+
+def test_gff3_phase_read_from_cds_rows_even_if_the_first_is_missing(tmp_path):
+    """The CDS offset comes from the first CDS row that has a phase, backed out to the CDS start
+    when earlier rows have '.'; phases on exon rows are ignored (PASA issue #226, PR #346)."""
+    from pasa_xg.gff import read_annotation
+    for strand in "+-":
+        for given, want in ((["0", "1", "2"], [0, 1, 2]), ([".", "1", "2"], [0, 1, 2]),
+                            ([".", ".", "2"], [0, 1, 2]), (["2", ".", "."], [2, 0, 1]),
+                            ([".", "0", "1"], [2, 0, 1]), ([".", ".", "."], [0, 1, 2])):
+            f = _phase_gff3(tmp_path / "p.gff3", strand, given, exon_phase="2")
+            t = next(iter(next(iter(read_annotation(str(f)).genes.values())).transcripts.values()))
+            got = t.cds_phases() if strand == "+" else t.cds_phases()[::-1]
+            assert got == want, (strand, given, got)
