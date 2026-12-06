@@ -24,7 +24,9 @@ reruns a stage and everything after it.
 
 ## Development
 
-- LRAA: branch `pasa_mode_v2` (commit 2a6524d) of MethodsDev/LongReadAlignmentAssembler,
-  which adds `--pasa_mode` and `--preassembled_input`. `scripts/lraa_dev.sh` runs that
-  checkout in the LRAA image; point `$PASA_XG_LRAA` at it.
+- LRAA: v0.51.1 or later (`--pasa_mode` and `--preassembled_input` are in the release).
+  `scripts/lraa_image.sh` runs the LRAA in a released `lraa-core` image (`$LRAA_SIF`,
+  default v0.51.1); point `$PASA_XG_LRAA` or `--lraa_cmd` at it.
+  `scripts/lraa_dev.sh` runs the October `pasa_mode_v2` checkout (v0.45.1 + fix 0b07fdc)
+  that the paper experiments used.
 - Tests: `pytest tests`.

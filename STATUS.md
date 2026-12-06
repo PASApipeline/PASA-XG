@@ -8,7 +8,7 @@ Last updated 2026-10-25 (overnight build).
 |---|---|---|
 | prep | genome faidx + minimap2 index; annotation (GTF/GFF3) parsed and CDS-checked | unit tests; sample data (281 genes, 2 with CDS problems) |
 | align | minimap2 per `--input_type`, or a given BAM | sample data |
-| assemble | LRAA (`pasa_mode_v2` @ 2a6524d via `scripts/lraa_dev.sh`), ref-guided with an annotation | sample data |
+| assemble | LRAA v0.51.1 (`scripts/lraa_image.sh`; paper runs: `pasa_mode_v2` checkout via `scripts/lraa_dev.sh`), ref-guided with an annotation | sample data |
 | isoforms | LRAA GTF + expression into one table, isoform FASTA | sample data |
 | coding | TransDecoder LongOrfs/Predict (`-S`, single best), ORFs mapped to the genome | all 785 genome-mapped proteins equal TransDecoder's |
 | annot_update | PASA's comparer/updater over LRAA isoforms, multi-round | unit tests per decision type; sample data vs Perl PASA (below) |
