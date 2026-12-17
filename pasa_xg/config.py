@@ -74,6 +74,13 @@ class Settings:
     def __post_init__(self) -> None:
         if not self.run_label:
             self.run_label = os.path.basename(os.path.normpath(self.out_dir))
+        # stages run inside their own directories: a tool given by a relative path must be
+        # made absolute (a bare command name is looked up on PATH as usual)
+        for attr in ("lraa_cmd", "transdecoder_cmd", "diamond_cmd"):
+            parts = shlex.split(getattr(self, attr))
+            if parts and os.sep in parts[0] and not os.path.isabs(parts[0]):
+                parts[0] = os.path.abspath(parts[0])
+                setattr(self, attr, shlex.join(parts))
         if sum(map(bool, (self.reads, self.bam, self.isoforms_gtf))) != 1:
             raise ValueError("give exactly one of --reads, --bam or --isoforms_gtf")
         if self.isoforms_gtf:
