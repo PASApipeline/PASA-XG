@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import gzip
 import logging
 import os
 import pickle
+import shutil
 from typing import Any, Dict
 
 import pandas as pd
@@ -18,12 +20,22 @@ from ..runner import Run, code_digest, run_cmd
 log = logging.getLogger("pasa_xg")
 
 
+def _is_gzip(path: str) -> bool:
+    with open(path, "rb") as fh:
+        return fh.read(2) == b"\x1f\x8b"
+
+
 def link_genome(s: Settings, d: str) -> str:
-    """Symlink the genome into the stage dir and faidx it there."""
+    """Symlink the genome into the stage dir (a gzipped genome is decompressed there) and
+    faidx it."""
     fa = os.path.join(d, "genome.fa")
     if os.path.lexists(fa):
         os.remove(fa)
-    os.symlink(os.path.abspath(s.genome), fa)
+    if _is_gzip(s.genome):
+        with gzip.open(s.genome, "rb") as src, open(fa, "wb") as dest:
+            shutil.copyfileobj(src, dest, 1 << 24)
+    else:
+        os.symlink(os.path.abspath(s.genome), fa)
     for ext in (".fai",):
         if os.path.exists(fa + ext):
             os.remove(fa + ext)
